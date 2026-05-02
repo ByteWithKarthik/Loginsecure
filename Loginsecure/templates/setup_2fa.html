@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Setup 2FA — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+  <!-- Sidebar (same as dashboard) -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon brand-icon--sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <span>SecureAuth</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="{{ url_for('setup_2fa') }}" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Two-Factor Auth
+      </a>
+      <a href="{{ url_for('logout') }}" class="nav-item nav-item--danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <header class="dash-header">
+      <div>
+        <h2 class="dash-title">Two-Factor Authentication</h2>
+        <p class="dash-sub">Secure your account with a TOTP authenticator app</p>
+      </div>
+    </header>
+
+    {% if not user['totp_enabled'] %}
+    <!-- Setup flow -->
+    <div class="twofa-setup-card">
+      <!-- Step 1 -->
+      <div class="setup-step">
+        <div class="step-number">1</div>
+        <div class="step-body">
+          <h3>Install an Authenticator App</h3>
+          <p>Download <strong>Google Authenticator</strong>, <strong>Authy</strong>, or any TOTP-compatible app on your phone.</p>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="setup-step">
+        <div class="step-number">2</div>
+        <div class="step-body">
+          <h3>Scan the QR Code</h3>
+          <p>Click the button below to generate your unique QR code, then scan it with your authenticator app.</p>
+          <button id="generateQRBtn" class="btn btn-primary btn-sm">Generate QR Code</button>
+
+          <div id="qrSection" style="display:none; margin-top:1.5rem;">
+            <div class="qr-wrap">
+              <img id="qrImage" src="" alt="QR Code" class="qr-img" />
+            </div>
+            <div class="secret-box">
+              <p class="secret-label">Manual entry key:</p>
+              <code id="totpSecret" class="secret-key"></code>
+              <button class="copy-btn" id="copySecret" title="Copy secret">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="setup-step" id="step3" style="opacity:0.4; pointer-events:none;">
+        <div class="step-number">3</div>
+        <div class="step-body">
+          <h3>Verify & Activate</h3>
+          <p>Enter the 6-digit code from your authenticator to confirm setup.</p>
+          <form method="POST" action="{{ url_for('confirm_2fa') }}" id="confirmForm">
+            <div class="field-group">
+              <div class="field-input-wrap">
+                <span class="field-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <input
+                  id="totp_code" name="totp_code" type="text"
+                  class="field-input" placeholder="6-digit code"
+                  maxlength="6" inputmode="numeric" pattern="[0-9]{6}"
+                />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Activate 2FA</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Already enabled -->
+    <div class="twofa-setup-card twofa-enabled">
+      <div class="enabled-icon">🛡️</div>
+      <h3>Two-Factor Authentication is Active</h3>
+      <p>Your account is protected by a TOTP code required at each login. To disable 2FA, confirm below.</p>
+      <form method="POST" action="{{ url_for('disable_2fa') }}" onsubmit="return confirm('Are you sure you want to disable 2FA? This will reduce your account security.')">
+        <button type="submit" class="btn btn-danger">Disable 2FA</button>
+      </form>
+    </div>
+    {% endif %}
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/setup2fa.js') }}"></script>
+{% endblock %}

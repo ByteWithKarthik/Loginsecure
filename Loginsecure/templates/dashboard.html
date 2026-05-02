@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon brand-icon--sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <span>SecureAuth</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="{{ url_for('setup_2fa') }}" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Two-Factor Auth
+      </a>
+      <a href="{{ url_for('logout') }}" class="nav-item nav-item--danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Logout
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main class="dash-main">
+    <!-- Top bar -->
+    <header class="dash-header">
+      <div>
+        <h2 class="dash-title">Welcome back, <span class="highlight">{{ user['username'] }}</span> 👋</h2>
+        <p class="dash-sub">{{ user['email'] }} &nbsp;·&nbsp; Last login: {{ user['last_login'] or 'First time!' }}</p>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Sign Out</a>
+    </header>
+
+    <!-- Stats row -->
+    <div class="stat-grid">
+      <!-- Account Status -->
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+        </div>
+        <div>
+          <p class="stat-label">Account Status</p>
+          <p class="stat-value">Active</p>
+        </div>
+      </div>
+
+      <!-- 2FA Status -->
+      <div class="stat-card">
+        <div class="stat-icon {{ 'stat-icon--green' if user['totp_enabled'] else 'stat-icon--yellow' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div>
+          <p class="stat-label">Two-Factor Auth</p>
+          <p class="stat-value">{{ '✓ Enabled' if user['totp_enabled'] else '✕ Disabled' }}</p>
+        </div>
+      </div>
+
+      <!-- Member Since -->
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div>
+          <p class="stat-label">Member Since</p>
+          <p class="stat-value">{{ user['created_at'][:10] }}</p>
+        </div>
+      </div>
+
+      <!-- Security Score -->
+      <div class="stat-card">
+        <div class="stat-icon stat-icon--purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div>
+          <p class="stat-label">Security Score</p>
+          <p class="stat-value">{{ '95 / 100' if user['totp_enabled'] else '70 / 100' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2FA call-to-action -->
+    {% if not user['totp_enabled'] %}
+    <div class="cta-card">
+      <div class="cta-icon">🔐</div>
+      <div class="cta-body">
+        <h3>Boost your security with 2FA</h3>
+        <p>Two-Factor Authentication adds an extra layer of protection. Enable it now to secure your account against unauthorized access.</p>
+      </div>
+      <a href="{{ url_for('setup_2fa') }}" class="btn btn-primary">Enable 2FA</a>
+    </div>
+    {% else %}
+    <div class="cta-card cta-card--success">
+      <div class="cta-icon">✅</div>
+      <div class="cta-body">
+        <h3>Two-Factor Authentication is active</h3>
+        <p>Your account is protected with an additional TOTP layer. You can disable it in the 2FA settings.</p>
+      </div>
+      <a href="{{ url_for('setup_2fa') }}" class="btn btn-outline">Manage 2FA</a>
+    </div>
+    {% endif %}
+
+    <!-- Recent Activity -->
+    <section class="activity-section">
+      <h3 class="section-title">Recent Activity</h3>
+      <div class="activity-list">
+        {% for log in logs %}
+        <div class="activity-row">
+          <div class="activity-icon {{ 'activity-icon--success' if 'SUCCESS' in log['action'] else ('activity-icon--danger' if 'FAILED' in log['action'] or 'BLOCKED' in log['action'] else 'activity-icon--info') }}">
+            {% if 'SUCCESS' in log['action'] %}✓{% elif 'FAILED' in log['action'] or 'BLOCKED' in log['action'] %}✕{% else %}•{% endif %}
+          </div>
+          <div class="activity-detail">
+            <span class="activity-action">{{ log['action'].replace('_', ' ').title() }}</span>
+            {% if log['details'] %}<span class="activity-extra">{{ log['details'] }}</span>{% endif %}
+          </div>
+          <div class="activity-meta">
+            <span class="activity-ip">{{ log['ip_address'] }}</span>
+            <span class="activity-time">{{ log['created_at'][:16].replace('T', ' ') }}</span>
+          </div>
+        </div>
+        {% else %}
+        <p class="empty-state">No activity recorded yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}

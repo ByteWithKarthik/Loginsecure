@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Sign In — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <!-- Logo / Brand -->
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">SecureAuth</h1>
+      <p class="brand-sub">Welcome back — sign in securely</p>
+    </div>
+
+    <form id="loginForm" method="POST" action="{{ url_for('login') }}" novalidate>
+
+      <!-- Username or Email -->
+      <div class="field-group">
+        <label class="field-label" for="identifier">Username or Email</label>
+        <div class="field-input-wrap">
+          <span class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </span>
+          <input
+            id="identifier" name="identifier" type="text"
+            class="field-input" placeholder="Username or email"
+            value="{{ identifier or '' }}"
+            autocomplete="username" required autofocus
+          />
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <label class="field-label" for="password">Password</label>
+        </div>
+        <div class="field-input-wrap">
+          <span class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input
+            id="password" name="password" type="password"
+            class="field-input" placeholder="Your password"
+            autocomplete="current-password" required
+          />
+          <button type="button" class="toggle-pw" id="togglePwLogin" aria-label="Show/hide password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="loginBtn">
+        <span class="btn-text">Sign In</span>
+        <span class="btn-loader" style="display:none">⏳</span>
+      </button>
+    </form>
+
+    <!-- Security badges -->
+    <div class="security-badges">
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> bcrypt hashed</span>
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Rate limited</span>
+      <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Session secured</span>
+    </div>
+
+    <p class="auth-switch">No account? <a href="{{ url_for('register') }}">Create one free</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const toggle = document.getElementById('togglePwLogin');
+  const pw = document.getElementById('password');
+  if (toggle) toggle.addEventListener('click', () => {
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+
+  const form = document.getElementById('loginForm');
+  const btn  = document.getElementById('loginBtn');
+  form.addEventListener('submit', () => {
+    btn.querySelector('.btn-text').style.display = 'none';
+    btn.querySelector('.btn-loader').style.display = 'inline';
+    btn.disabled = true;
+  });
+</script>
+{% endblock %}

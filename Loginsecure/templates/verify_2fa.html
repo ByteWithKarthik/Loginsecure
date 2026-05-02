@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Two-Factor Authentication — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon brand-icon--2fa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">Two-Factor Auth</h1>
+      <p class="brand-sub">Hi <strong>{{ username }}</strong> — enter your 6-digit code</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('verify_2fa') }}" id="totpForm">
+      <div class="field-group">
+        <label class="field-label" for="totp_code">Authenticator Code</label>
+        <div class="otp-inputs" id="otpInputs">
+          <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp0" autofocus />
+          <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp1" />
+          <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp2" />
+          <span class="otp-sep">–</span>
+          <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp3" />
+          <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp4" />
+          <input class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" id="otp5" />
+        </div>
+        <!-- Hidden real input carrying the assembled code -->
+        <input type="hidden" name="totp_code" id="totp_code" />
+      </div>
+
+      <!-- TOTP countdown ring -->
+      <div class="totp-timer-wrap">
+        <svg class="totp-ring" viewBox="0 0 48 48">
+          <circle class="totp-ring-bg" cx="24" cy="24" r="20"/>
+          <circle class="totp-ring-fill" id="timerRing" cx="24" cy="24" r="20"/>
+        </svg>
+        <span class="totp-timer-label" id="timerLabel">30</span>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="totpBtn">Verify</button>
+    </form>
+
+    <p class="auth-switch"><a href="{{ url_for('login') }}">← Back to login</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/totp.js') }}"></script>
+{% endblock %}

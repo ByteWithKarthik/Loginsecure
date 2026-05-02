@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Register — SecureAuth{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <!-- Logo / Brand -->
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1 class="brand-name">SecureAuth</h1>
+      <p class="brand-sub">Create your secure account</p>
+    </div>
+
+    <form id="registerForm" method="POST" action="{{ url_for('register') }}" novalidate>
+
+      <!-- Username -->
+      <div class="field-group" id="group-username">
+        <label class="field-label" for="username">Username</label>
+        <div class="field-input-wrap">
+          <span class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </span>
+          <input
+            id="username" name="username" type="text"
+            class="field-input" placeholder="e.g. john_doe"
+            value="{{ username or '' }}"
+            autocomplete="username" required
+          />
+        </div>
+        <p class="field-hint">3–20 chars · letters, numbers, underscores</p>
+      </div>
+
+      <!-- Email -->
+      <div class="field-group" id="group-email">
+        <label class="field-label" for="email">Email Address</label>
+        <div class="field-input-wrap">
+          <span class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </span>
+          <input
+            id="email" name="email" type="email"
+            class="field-input" placeholder="you@example.com"
+            value="{{ email or '' }}"
+            autocomplete="email" required
+          />
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="field-group" id="group-password">
+        <label class="field-label" for="password">Password</label>
+        <div class="field-input-wrap">
+          <span class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input
+            id="password" name="password" type="password"
+            class="field-input" placeholder="Create a strong password"
+            autocomplete="new-password" required
+          />
+          <button type="button" class="toggle-pw" id="togglePw" aria-label="Show/hide password">
+            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <!-- Strength bar -->
+        <div class="strength-bar"><div id="strengthFill" class="strength-fill"></div></div>
+        <p id="strengthLabel" class="field-hint strength-text">Enter a password to check strength</p>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="field-group" id="group-confirm">
+        <label class="field-label" for="confirm_password">Confirm Password</label>
+        <div class="field-input-wrap">
+          <span class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <input
+            id="confirm_password" name="confirm_password" type="password"
+            class="field-input" placeholder="Repeat your password"
+            autocomplete="new-password" required
+          />
+        </div>
+        <p id="matchHint" class="field-hint"></p>
+      </div>
+
+      <!-- Password requirements checklist -->
+      <div class="req-list">
+        <div class="req-item" id="req-len"><span class="req-dot"></span>At least 8 characters</div>
+        <div class="req-item" id="req-upper"><span class="req-dot"></span>One uppercase letter</div>
+        <div class="req-item" id="req-lower"><span class="req-dot"></span>One lowercase letter</div>
+        <div class="req-item" id="req-digit"><span class="req-dot"></span>One digit</div>
+        <div class="req-item" id="req-special"><span class="req-dot"></span>One special character</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="registerBtn">
+        <span class="btn-text">Create Account</span>
+        <span class="btn-loader" style="display:none">⏳</span>
+      </button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}
